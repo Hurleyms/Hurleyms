@@ -1,0 +1,305 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+
+    <script src="https://d3js.org/d3.v3.min.js"></script>
+
+    <style>
+      body {
+        font-family: Arial;
+      }
+
+      .axis path,
+      .axis line {
+        fill: none;
+        stroke: black;
+        shape-rendering: crispEdges;
+      }
+
+      .dot {
+        opacity: 0.8;
+      }
+
+      .bar {
+        fill: steelblue;
+      }
+
+      .bar:hover {
+        fill: orange;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Scatterplot</h2>
+    <div id="scatter"></div>
+
+    <h2>Bar Chart</h2>
+    <div id="bar"></div>
+
+    <script>
+      // ================================
+      // Scatterplot setup
+      // ================================
+
+      var scatterMargin = { top: 20, right: 20, bottom: 50, left: 60 },
+        scatterWidth = 600 - scatterMargin.left - scatterMargin.right,
+        scatterHeight = 400 - scatterMargin.top - scatterMargin.bottom;
+
+      var scatterSvg = d3
+        .select("#scatter")
+        .append("svg")
+        .attr("width", scatterWidth + scatterMargin.left + scatterMargin.right)
+        .attr(
+          "height",
+          scatterHeight + scatterMargin.top + scatterMargin.bottom,
+        )
+        .append("g")
+        .attr(
+          "transform",
+          "translate(" + scatterMargin.left + "," + scatterMargin.top + ")",
+        );
+
+      // ================================
+      // Bar chart setup
+      // ================================
+
+      var barMargin = { top: 20, right: 20, bottom: 50, left: 60 },
+        barWidth = 600 - barMargin.left - barMargin.right,
+        barHeight = 300 - barMargin.top - barMargin.bottom;
+
+      var barSvg = d3
+        .select("#bar")
+        .append("svg")
+        .attr("width", barWidth + barMargin.left + barMargin.right)
+        .attr("height", barHeight + barMargin.top + barMargin.bottom)
+        .append("g")
+        .attr(
+          "transform",
+          "translate(" + barMargin.left + "," + barMargin.top + ")",
+        );
+
+      // ================================
+      // Load CSV
+      // ================================
+
+      d3.csv("scatter_data.csv", function (error, data) {
+        if (error) throw error;
+
+        // ================================
+        // Convert numbers
+        // ================================
+
+        data.forEach(function (d) {
+          d.x = +d.x;
+          d.y = +d.y;
+          d.size = +d.size;
+        });
+
+        // ================================
+        // Create bar chart data
+        // count rows per group
+        // ================================
+
+        var nested = d3
+          .nest()
+          .key(function (d) {
+            return d.group;
+          })
+          .rollup(function (v) {
+            return v.length;
+          })
+          .entries(data);
+
+        var barData = nested.map(function (d) {
+          return {
+            group: d.key,
+            count: d.values,
+          };
+        });
+
+        // ================================
+        // Scatter scales
+        // ================================
+
+        var xScale = d3.scale
+          .linear()
+          .domain([
+            0,
+            d3.max(data, function (d) {
+              return d.x;
+            }),
+          ])
+          .range([0, scatterWidth]);
+
+        var yScale = d3.scale
+          .linear()
+          .domain([
+            0,
+            d3.max(data, function (d) {
+              return d.y;
+            }),
+          ])
+          .range([scatterHeight, 0]);
+
+        var color = d3.scale
+          .ordinal()
+          .domain(
+            barData.map(function (d) {
+              return d.group;
+            }),
+          )
+          .range(["steelblue", "orange", "green"]);
+
+        // ================================
+        // Scatter axes
+        // ================================
+
+        var xAxis = d3.svg.axis().scale(xScale).orient("bottom");
+
+        var yAxis = d3.svg.axis().scale(yScale).orient("left");
+
+        scatterSvg
+          .append("g")
+          .attr("class", "axis")
+          .attr("transform", "translate(0," + scatterHeight + ")")
+          .call(xAxis);
+
+        scatterSvg.append("g").attr("class", "axis").call(yAxis);
+
+        // ================================
+        // Axis labels
+        // ================================
+
+        scatterSvg
+          .append("text")
+          .attr("x", scatterWidth / 2)
+          .attr("y", scatterHeight + 40)
+          .style("text-anchor", "middle")
+          .text("X Value");
+
+        scatterSvg
+          .append("text")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -scatterHeight / 2)
+          .attr("y", -45)
+          .style("text-anchor", "middle")
+          .text("Y Value");
+
+        // ================================
+        // Draw scatter points
+        // ================================
+
+        scatterSvg
+          .selectAll(".dot")
+          .data(data)
+          .enter()
+          .append("circle")
+          .attr("class", "dot")
+          .attr("cx", function (d) {
+            return xScale(d.x);
+          })
+          .attr("cy", function (d) {
+            return yScale(d.y);
+          })
+          .attr("r", function (d) {
+            return d.size;
+          })
+          .style("fill", function (d) {
+            return color(d.group);
+          });
+
+        // ================================
+        // Bar chart scales
+        // ================================
+
+        var xBar = d3.scale
+          .ordinal()
+          .domain(
+            barData.map(function (d) {
+              return d.group;
+            }),
+          )
+          .rangeRoundBands([0, barWidth], 0.2);
+
+        var yBar = d3.scale
+          .linear()
+          .domain([
+            0,
+            d3.max(barData, function (d) {
+              return d.count;
+            }),
+          ])
+          .range([barHeight, 0]);
+
+        // ================================
+        // Bar chart axes
+        // ================================
+
+        var xBarAxis = d3.svg.axis().scale(xBar).orient("bottom");
+
+        var yBarAxis = d3.svg.axis().scale(yBar).orient("left");
+
+        barSvg
+          .append("g")
+          .attr("class", "axis")
+          .attr("transform", "translate(0," + barHeight + ")")
+          .call(xBarAxis);
+
+        barSvg.append("g").attr("class", "axis").call(yBarAxis);
+
+        barSvg
+          .append("text")
+          .attr("transform", "rotate(-90)")
+          .attr("x", -barHeight / 2)
+          .attr("y", -45)
+          .style("text-anchor", "middle")
+          .text("Count");
+
+        // ================================
+        // Draw bars
+        // ================================
+
+        barSvg
+          .selectAll(".bar")
+          .data(barData)
+          .enter()
+          .append("rect")
+          .attr("class", "bar")
+          .attr("x", function (d) {
+            return xBar(d.group);
+          })
+          .attr("y", function (d) {
+            return yBar(d.count);
+          })
+          .attr("width", xBar.rangeBand())
+          .attr("height", function (d) {
+            return barHeight - yBar(d.count);
+          })
+
+          // ================================
+          // Interaction
+          // ================================
+
+          .on("mouseover", function (d) {
+            scatterSvg
+              .selectAll(".dot")
+              .style("opacity", function (p) {
+                return p.group === d.group ? 1 : 0.1;
+              })
+              .style("stroke", function (p) {
+                return p.group === d.group ? "black" : "none";
+              });
+          })
+
+          .on("mouseout", function () {
+            scatterSvg
+              .selectAll(".dot")
+              .style("opacity", 0.8)
+              .style("stroke", "none");
+          });
+      });
+    </script>
+  </body>
+</html>
