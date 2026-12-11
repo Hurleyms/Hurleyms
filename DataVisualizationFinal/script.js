@@ -87,13 +87,14 @@ const svg = d3.select("#chart")
 
 });
 
-    svg.append("g")
+    const xAxis = svg.append("g")
     .attr(
         "transform",
         `translate(0,${height - margin.bottom})`
     )
-    .call(d3.axisBottom(x))
-    .selectAll("text")
+    .call(d3.axisBottom(x));
+
+xAxis.selectAll("text")
     .attr("transform", "rotate(-45)")
     .style("text-anchor", "end");
 
@@ -109,8 +110,21 @@ document.getElementById("sortBtn")
 
     chartData.sort((a,b) => b.avgSleep - a.avgSleep);
 
-    console.log(chartData);
+    x.domain(chartData.map(d => d.occupation));
 
+    svg.selectAll("rect")
+        .data(chartData)
+        .transition()
+        .duration(1000)
+        .attr("x", d => x(d.occupation));
+
+    xAxis.transition()
+        .duration(1000)
+        .call(d3.axisBottom(x));
+
+    xAxis.selectAll("text")
+        .attr("transform", "rotate(-45)")
+        .style("text-anchor", "end");
 });
 
         console.log(data);
