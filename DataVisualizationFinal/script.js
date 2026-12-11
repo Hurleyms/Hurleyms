@@ -51,7 +51,7 @@ const svg = d3.select("#chart")
     .domain([0, 10])
     .range([height - margin.bottom, margin.top]);
 
-    svg.selectAll("rect")
+    const bars = svg.selectAll("rect")
     .data(chartData)
     .join("rect")
     .attr("x", d => x(d.occupation))
@@ -112,11 +112,11 @@ document.getElementById("sortBtn")
 
     x.domain(chartData.map(d => d.occupation));
 
-    svg.selectAll("rect")
-        .data(chartData)
-        .transition()
-        .duration(1000)
-        .attr("x", d => x(d.occupation));
+    bars
+    .sort((a, b) => b.avgSleep - a.avgSleep)
+    .transition()
+    .duration(1000)
+    .attr("x", d => x(d.occupation));
 
     xAxis.transition()
         .duration(1000)
