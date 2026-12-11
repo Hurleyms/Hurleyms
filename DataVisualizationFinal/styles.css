@@ -5,3 +5,27 @@
     padding: 10px;
     opacity: 0;
 }
+
+h1,
+h2,
+p, 
+.chart-wrap {
+    text-align: center;
+}
+
+.P1,
+.P2 {
+    max-width: 900px;
+    margin: 20px auto;
+}
+#sortBtn {
+    display: block;
+    margin: 20px auto;
+}
+
+.IMG1 {
+    display: block;
+    max-width: 500px;
+    height: auto;
+    margin: 0 auto;
+}
