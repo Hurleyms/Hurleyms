@@ -4,8 +4,28 @@
     <meta charset="UTF-8" />
     <script src="https://d3js.org/d3.v7.min.js"></script>
     <script src="script.js" defer></script>
+    <link rel="stylesheet" href="styles.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
   </head>
-  <body></body>
+  <body>
+    <main>
+      <h1>Average Sleep Quality by Occupation</h1>
+      <p>
+        This chart compares the average self-reported sleep quality for each
+        occupation in the sleep health dataset.
+      </p>
+
+      <div class="chart-wrap">
+        <svg
+          id="chart"
+          role="img"
+          aria-label="Bar chart showing average sleep quality by occupation"
+        ></svg>
+      </div>
+
+      <p class="note">Sleep quality is displayed on a scale from 0 to 10.</p>
+      <div id="tooltip"></div>
+    </main>
+  </body>
 </html>

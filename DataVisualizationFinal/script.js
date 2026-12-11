@@ -21,6 +21,12 @@ const chartData = occupationStats.map(d => ({
     avgSleep: d[1].avgSleep,
     avgStress: d[1].avgStress
 }));
+const color = d3.scaleSequential()
+    .domain([
+        d3.min(chartData, d => d.avgStress),
+        d3.max(chartData, d => d.avgStress)
+    ])
+    .interpolator(d3.interpolateReds);
 
 const width = 900;
 const height = 500;
@@ -54,7 +60,7 @@ const svg = d3.select("#chart")
     .attr("height",
         d => height - margin.bottom - y(d.avgSleep)
     )
-    .attr("fill", "steelblue");
+    .attr("fill", d => color(d.avgStress));
 
     svg.append("g")
     .attr(
@@ -76,3 +82,5 @@ const svg = d3.select("#chart")
         console.log(data);
 
     });
+
+    
