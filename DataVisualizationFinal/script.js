@@ -60,7 +60,32 @@ const svg = d3.select("#chart")
     .attr("height",
         d => height - margin.bottom - y(d.avgSleep)
     )
-    .attr("fill", d => color(d.avgStress));
+    .attr("fill", d => color(d.avgStress))
+
+.on("mouseover", function(event, d) {
+
+    d3.select("#tooltip")
+        .style("opacity", 1)
+        .html(`
+            <strong>${d.occupation}</strong><br>
+            Avg Sleep: ${d.avgSleep.toFixed(2)}<br>
+            Avg Stress: ${d.avgStress.toFixed(2)}
+        `);
+
+})
+.on("mousemove", function(event){
+
+    d3.select("#tooltip")
+        .style("left", (event.pageX + 10) + "px")
+        .style("top", (event.pageY + 10) + "px");
+
+})
+.on("mouseout", function(){
+
+    d3.select("#tooltip")
+        .style("opacity", 0);
+
+});
 
     svg.append("g")
     .attr(
@@ -78,6 +103,15 @@ const svg = d3.select("#chart")
         `translate(${margin.left},0)`
     )
     .call(d3.axisLeft(y));
+
+document.getElementById("sortBtn")
+.addEventListener("click", function() {
+
+    chartData.sort((a,b) => b.avgSleep - a.avgSleep);
+
+    console.log(chartData);
+
+});
 
         console.log(data);
 
